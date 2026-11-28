@@ -10,7 +10,7 @@ from robot_client import RobotClient
 ROBOT_EXE = None                    # None = default path in robot_client.py
 ROBOT_CONF = None
 
-UNITS_PER_CELL = 10                 # MOVE units per grid cell (max 20)
+UNITS_PER_CELL = 1                 # MOVE units per grid cell (max 20)
 STEP_TIMEOUT_S = 15.0               # Max wait on one move / turn before STOP
 
 
