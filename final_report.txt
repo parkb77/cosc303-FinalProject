@@ -80,7 +80,7 @@ Time Log: (PB):
 11/11 2HR: Finished BYODS Powerpoint and started GUI 
 11/16 2HR: Made solid progress on tkinter UI, decided to shift to web-based w/ NiceGUI and have Claude finish tkinter UI out of curiosity. 
 11/21 3HR: Finished WebGUI.py v1. 
-11/23 3HR w/ CH: Tested motor functions of Roomba 
+11/23 4HR w/ CH: Tested motor functions of Roomba 
 11/29 5HR w/CH: Tested giving commands to Roomba to perform crawling and turning. Connected laptop remotely to PI, successfully got WebGUI.py running on PI. Debugging Roomba entering fail state when given MOVE command
 11/30 5HR w/CH: Finished project and debugging, produced a successful run. 
 
