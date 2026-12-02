@@ -43,7 +43,7 @@ sudo env \
   ROOMBA_CONFIG="$PWD/config/gpio.conf" \
   .venv/bin/python python/WebGUI.py
 
-Time Log:
+Time Log (CH):
 Researched hardware and implementation details for raspberry pi to Roomba control: (2-3hrs CH)
     - found donor Roomba j8 not compatible with dev api
     - decided to pivot to hardware deconstruction and rebuild
@@ -78,6 +78,19 @@ Last meeting: (2-3hrs CH, PB)
 11/29 5HR-3HR(home) : Parker and I setup PI to work on school wifi, troubleshoot battery and RPI GPIO connections, rewire motor and battery into breadboard 
 11/30 5HR-2HR(home) : Parker and I troubleshoot gpio pins, encoder inaccuracy and bench driven motion while connected to GUI. I got GUI and newly wired battery/breadboard/motordrivers to work over gpio (with AI help)
 
+Time Log: (PB):
+11/2 2HR : Working on implementation of Dijkstra's algorithm 
+11/6 1HR: Revised plan on how desired input / output. Determined neighbors should be calculated as we go rather than all at once to save computational time on such a large grid. Determined Big O of chosen data structures. 
+11/8 1HR: Implemented map generate, neighbor checking, and minheap implementation of DijkstrasProj.py
+11/9 3HR: Realized that BFS is way more efficient and practical for this type of problem as all edges are of weight 1. Restarted the program, revised approach, started pathfinding.py, re-evaluated Big O, started BYODS presentation. 
+11/10 2HR: Finished v1.0 of pathfinding.py 
+11/11 2HR: Finished BYODS Powerpoint and started GUI 
+11/16 2HR: Made solid progress on tkinter UI, decided to shift to web-based w/ NiceGUI and have Claude finish tkinter UI out of curiosity. 
+11/21 3HR: Finished WebGUI.py v1. 
+11/23 3HR w/ CH: Tested motor functions of Roomba 
+11/29 5HR w/CH: Tested giving commands to Roomba to perform crawling and turning. Connected laptop remotely to PI, successfully got WebGUI.py running on PI. Debugging Roomba entering fail state when given MOVE command
+11/30 5HR w/CH: Finished project and debugging, produced a successful run. 
+
 Scope goals:
 Technically we met a majority of our original scope, the scope changed a few times since our initial project genesis. 
 As well the design and implementation of our project evolved many times over the first 15HRs of work. 
@@ -87,9 +100,25 @@ The mock backend and python subprocess were straightforward enough but bug fixin
 anticipated. Not only those milestones but the hardware teardown, wiring, and safety testing necessary to confidently connect the roomba motors to the RPI
 was a major time sink. If we had another 30hrs to throw at this I believe we couldve tackled the GPIO by hand without assistance.
 
-AI-use:
+AI-use (CH):
 My (Casey) usage of AI in assistance with this project included 
 (research, planning, organization of code and structure): research of roomba, wiring, testing and safe best practice, RPI GPIO (linux/gpio.h, sys/ioctl.h), python subprocess as a class self attribute, and c++ libraries suggested for integration (chrono, thread, poll, csignal) 
 (error checking, debug, and error handling in code): debugging the connection between c++ and python in both mock and gpio versions, addition of standard practice error checking/handling in portions of code. (preemtive errors that could happen)
 (documentation, suggestions of design implementation both hardware and software, tests): Readme and makefile, design implementation surrounding ticket handoff for py to cpp, addition of states to the hand designed state machine for motion. All tests in test folder built to run during make.
 (not a part of the hand written mock branch but used AI to finish and implement RPI GPIO connection I had started): all GPIO and PWM code was generated based of off primitive GPIO code I wrote to handle motor driver inputs from PI gpio as well as PWM control of motor speed.
+
+AI-use (PB):
+AI (Claude, ChatGPT, Google AI overview) was used to/for... 
+Discuss and recommend project/directory architecture 
+Write SimulatedRoomba.py, a file used to test and debug Pathfinding.py and WebGUI.py prior to completion of Roomba wiring
+Debugging some runtime errors of Pathfinding.py and WebGUI.py
+Example matrix seen in BYODS slides
+Example GUI design made in excel that was used as reference
+Help learn syntax and architecture of tkinter based UIs
+Direct me towards using NiceGUI rather than tkinter for GUI design
+Had Claude finish my prototype of tkinter approach out of curiosity (code not used)
+Help learn syntax and architecture of NiceGUI based UIs, specifically regarding the mechanisms of board drawing and mouse handling
+Refreshed and deepened python knowledge as I had little experience
+All knowledge gained of UI development as I had no prior experience
+Gave directive for testing and proposed potential sources of error while debugging Roomba hardware in the lab
+
