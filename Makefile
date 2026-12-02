@@ -1,21 +1,23 @@
 CXX = g++
 CXXFLAGS = -std=c++11 -Wall -Wextra -Wpedantic -O2
 CPPFLAGS = -Icpp/include
-TARGET = build/vacuum_api
-SOURCES = cpp/src/main.cpp cpp/src/mock_robot.cpp
+SOURCES = cpp/src/main.cpp cpp/src/motion.cpp
 
-.PHONY: all test demo clean
-all: $(TARGET)
+.PHONY: all test demo gui clean
+all: build/motion_api
 
-$(TARGET): $(SOURCES) cpp/include/robot_api.hpp
-	mkdir -p build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(SOURCES) -o $(TARGET)
+build/motion_api: $(SOURCES) cpp/include/motion.hpp
+        mkdir -p build
+        $(CXX) $(CPPFLAGS) $(CXXFLAGS) $(SOURCES) -o $@
 
-test: $(TARGET)
-	python3 -m unittest discover -s tests -v
+test: all
+        python3 -m unittest discover -s tests -v
 
-demo: $(TARGET)
-	python3 python/connector.py
+demo: all
+        python3 python/demo.py
+
+gui: all
+        python3 python/WebGUI.py
 
 clean:
-	rm -f $(TARGET)
+        rm -rf build
