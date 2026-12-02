@@ -1,3 +1,7 @@
+Group 23: Roomba Pathfinding
+Casey Higgins
+Parker Babb
+
 User Manual:
 Git-Repo: https://github.com/parkb77/cosc303-FinalProject/tree/no_ai_mock
 
