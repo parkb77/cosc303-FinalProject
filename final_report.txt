@@ -101,7 +101,7 @@ anticipated. Not only those milestones but the hardware teardown, wiring, and sa
 was a major time sink. If we had another 30hrs to throw at this I believe we couldve tackled the GPIO by hand without assistance.
 
 AI-use (CH):
-My (Casey) usage of AI in assistance with this project included 
+My (Casey) usage of AI (GPT-6.1 Sol, Google AI overview) in assistance with this project included:
 (research, planning, organization of code and structure): research of roomba, wiring, testing and safe best practice, RPI GPIO (linux/gpio.h, sys/ioctl.h), python subprocess as a class self attribute, and c++ libraries suggested for integration (chrono, thread, poll, csignal) 
 (error checking, debug, and error handling in code): debugging the connection between c++ and python in both mock and gpio versions, addition of standard practice error checking/handling in portions of code. (preemtive errors that could happen)
 (documentation, suggestions of design implementation both hardware and software, tests): Readme and makefile, design implementation surrounding ticket handoff for py to cpp, addition of states to the hand designed state machine for motion. All tests in test folder built to run during make.
