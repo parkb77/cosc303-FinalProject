@@ -1,0 +1,95 @@
+User Manual:
+Requirements
+Raspberry Pi running Linux with GPIO ABI v2 and the BCM2835 two-channel PWM driver. The working system uses a Raspberry Pi 3B+ and Debian 13, aarch64.
+C++11 compiler and Make.
+Python 3.10+; NiceGUI 3 for the browser interface.
+TB6612FNG driver, regulated motor supply, and the wiring below for hardware mode.
+The C++ backend uses the Linux GPIO interface directly. It does not need the libgpiod development library or a Python GPIO package.
+
+Install and build
+Open a terminal in the project root: the folder containing Makefile, cpp, python, and config. Keep existing calibrated configuration files when updating source code.
+
+On Debian/Raspberry Pi OS:
+
+sudo apt update
+sudo apt install build-essential python3 python3-venv python3-pip
+
+make
+make test
+
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+make test runs the automated checks without connected hardware. Rebuild after changing C++ source. Restart the controller after changing configuration.
+
+Run the simulation
+From the project root:
+
+.venv/bin/python python/WebGUI.py
+Open http://127.0.0.1:8080 on the same machine, or http://PI_IP:8080 from another device on the same network. The GUI binds to 0.0.0.0 by default. To keep it local to the machine, set ROOMBA_HOST=127.0.0.1 before launching.
+
+The GUI automatically starts the persistent C++ subprocess in mock mode. For a command-line demonstration:
+
+make demo
+Run the physical robot
+Use the corrected source version. Encoder startup diagnostics should report Encoder GPIO: left=4, right=26. Stop other controller or GPIO programs before starting; one process owns the robot at a time.
+
+From the project root:
+
+sudo env \
+  ROOMBA_BACKEND=gpio \
+  ROOMBA_ENCODERS_VERIFIED=1 \
+  ROOMBA_ENABLE_MOTORS=1 \
+  ROOMBA_EXE="$PWD/build/motion_api" \
+  ROOMBA_CONFIG="$PWD/config/gpio.conf" \
+  .venv/bin/python python/WebGUI.py
+
+Time Log:
+Researched hardware and implementation details for raspberry pi to Roomba control: (2-3hrs CH)
+    - found donor Roomba j8 not compatible with dev api
+    - decided to pivot to hardware deconstruction and rebuild
+    - found parts list and purchased necessary hardware (see Roomba modifications.md)
+    - made hardware teardown and rebuild checklist/test
+    - found many instructables and written projects for reference
+Researched support for c++ API from PI to TB6612FNG Dual Motor Driver Controller Board: (1hr CH)
+    - confirmed feasibility for rasp pi can control Roomba via c++
+Planned python -> c++ interface using python stdlib subprocess: (1hr CH)
+    - implement subprocess availability for python to call c++ and control Roomba
+    - make python to c++ interface separate from UI and algorithm runtime uses compiled
+      instructions dropped from algo run to c++ controller and move Roomba
+Last meeting: (2-3hrs CH, PB)
+    - discussed UI plan, features to include (simulation space to place barriers,
+      run pathing button, start Roomba motion, optional reset to home?)
+    - discussed simulation space (scale and how to setup nodes/matrix)
+    - discussed relationship and data flow within entire system, as well as confirmed 
+      software/library stack for implementing python UI, API, and interfacing with c++ 
+      to Roomba controller.
+11/4 4HR : Hardware Teardown of roomba and wiring plan. Loaded Raspi make sure it is updated
+11/6 2HR : Plan and c++ api to output to Raspi pins
+11/9 4HR : Did initial test for motor inputs/outputs to design finalize wiring
+11/13 4HR : Second round of testing (motor motion woooooh) found operating thresholds for most hardware. After BYODs presentation Dr Emrich's comment on object detection we plan to have some LED's for error and object detection. 
+11/16 1HR : With outputs planned and commands handoff from python gui began coding c++ api
+11/21 4HR-3HR(home) : lab time building and testing hardware voltages and dialing in wheel motion/ Wheel drop sensor voltages. measurements and encoder/control odometry (there is an entire internet subculture for position and odometry very cool stuff lots of reference material)
+11/18 3HR : Parker and I both testing and motor motion with lab power source with motors in chassis
+11/20 4HR : testing and hardware planning at home, research RPI GPIO -> C++ circuit and wiring "finalized"
+(unknown amount of hours spent trying to get RPI GPIO to work by hand with little luck as well as thinking about it for days lol)
+11/23 4HR : Parker and I in lab testing motor controller connection to motor to safely power/ PWM and ENCoder values
+11/27 2HR : finish c++ api to python, fix errors in Motion cpp class and robot_client subprocess/thread handling finish mock backend and expected testing on sim roomba motor
+11/28 4HR : finalize RPI install and test GUI/ roomba mock backend
+11/29 5HR-3HR(home) : Parker and I setup PI to work on school wifi, troubleshoot battery and RPI GPIO connections, rewire motor and battery into breadboard 
+11/30 5HR-2HR(home) : Parker and I troubleshoot gpio pins, encoder inaccuracy and bench driven motion while connected to GUI. I got GUI and newly wired battery/breadboard/motordrivers to work over gpio (with AI help)
+
+Scope goals:
+Technically we met a majority of our original scope, the scope changed a few times since our initial project genesis. 
+As well the design and implementation of our project evolved many times over the first 15HRs of work. 
+The main scoped item that did not make it into the raw version of this project was actual roomba motion via the GPIO pins,
+this goal was not met mostly due to other milestones taking longer than expected as well as the learning curve for controlling GPIO from c++.
+The mock backend and python subprocess were straightforward enough but bug fixing, errors, and connection problems caused it to take longer than
+anticipated. Not only those milestones but the hardware teardown, wiring, and safety testing necessary to confidently connect the roomba motors to the RPI
+was a major time sink. If we had another 30hrs to throw at this I believe we couldve tackled the GPIO by hand without assistance.
+
+AI-use:
+My usage of AI in assistance with this project included 
+(research, planning, organization of code and structure): research of roomba, wiring, testing and safe best practice, RPI GPIO (linux/gpio.h, sys/ioctl.h), python subprocess as a class self attribute, and c++ libraries suggested for integration (chrono, thread, poll, csignal) 
+(error checking, debug, and error handling in code): debugging the connection between c++ and python in both mock and gpio versions, addition of standard practice error checking/handling in portions of code. (preemtive errors that could happen)
+(documentation, suggestions of design implementation both hardware and software, tests): Readme and makefile, design implementation surrounding ticket handoff for py to cpp, addition of states to the hand designed state machine for motion. All tests in test folder built to run during make.
+(not a part of the hand written mock branch but used AI to finish and implement RPI GPIO connection I had started): all GPIO and PWM code was generated based of off primitive GPIO code I wrote to handle motor driver inputs from PI gpio as well as PWM control of motor speed.
