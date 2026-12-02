@@ -1,48 +1,36 @@
 User Manual:
 Git-Repo: https://github.com/parkb77/cosc303-FinalProject/tree/no_ai_mock
-Requirements
-Raspberry Pi running Linux with GPIO ABI v2 and the BCM2835 two-channel PWM driver. The working system uses a Raspberry Pi 3B+ and Debian 13, aarch64.
-C++11 compiler and Make.
-Python 3.10+; NiceGUI 3 for the browser interface.
-TB6612FNG driver, regulated motor supply, and the wiring below for hardware mode.
-The C++ backend uses the Linux GPIO interface directly. It does not need the libgpiod development library or a Python GPIO package.
 
-Install and build
-Open a terminal in the project root: the folder containing Makefile, cpp, python, and config. Keep existing calibrated configuration files when updating source code.
+Get it running
+Use Linux, Raspberry Pi OS/Debian, or Ubuntu in WSL. C++ uses POSIX poll and read, so native Windows is not supported by this build. Python 3.10+ and a C++11 compiler are needed. The connector and tests use only Python's standard library; the browser GUI also needs NiceGUI.
 
-On Debian/Raspberry Pi OS:
+Extract Roomba_Mock_Complete.zip into its own folder. Do not extract this over the working robot project. Open a terminal in the extracted roomba_mock root, where the Makefile is.
+
+On Debian/Ubuntu, install the tools if needed:
 
 sudo apt update
 sudo apt install build-essential python3 python3-venv python3-pip
+Build C++ and run the headless tests:
 
 make
 make test
+make demo
+Then install the GUI package in a virtual environment:
 
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-make test runs the automated checks without connected hardware. Rebuild after changing C++ source. Restart the controller after changing configuration.
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python python/WebGUI.py
 
-Run the simulation
-From the project root:
+Open http://127.0.0.1:8080 in a browser. No sudo is needed for the program. Keep the terminal running; Ctrl+C shuts down the server and its C++ subprocess. For later starts, activate .venv again and run make gui.
 
-.venv/bin/python python/WebGUI.py
-Open http://127.0.0.1:8080 on the same machine, or http://PI_IP:8080 from another device on the same network. The GUI binds to 0.0.0.0 by default. To keep it local to the machine, set ROOMBA_HOST=127.0.0.1 before launching.
+For a Pi viewed from another computer on the same trusted network:
 
-The GUI automatically starts the persistent C++ subprocess in mock mode. For a command-line demonstration:
+source .venv/bin/activate
+ROOMBA_HOST=0.0.0.0 python python/WebGUI.py
+Open http://PI_IP:8080 from that computer. This demo has one shared course and no login, so use one operator and keep it on a trusted network. The default 127.0.0.1 setting only accepts connections on the machine running the GUI.
 
-make demo
-Run the physical robot
-Use the corrected source version. Encoder startup diagnostics should report Encoder GPIO: left=4, right=26. Stop other controller or GPIO programs before starting; one process owns the robot at a time.
-
-From the project root:
-
-sudo env \
-  ROOMBA_BACKEND=gpio \
-  ROOMBA_ENCODERS_VERIFIED=1 \
-  ROOMBA_ENABLE_MOTORS=1 \
-  ROOMBA_EXE="$PWD/build/motion_api" \
-  ROOMBA_CONFIG="$PWD/config/gpio.conf" \
-  .venv/bin/python python/WebGUI.py
+for the gpio connected version see the README.md in main branch
 
 Time Log (CH):
 Researched hardware and implementation details for raspberry pi to Roomba control: (2-3hrs CH)
